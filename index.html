@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Learn With Varma</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { font-family: 'Roboto', Arial, sans-serif; background: #e3f2fd; margin: 0; }
+    .card { max-width: 750px; margin: 40px auto; background: #fff; border-radius: 16px; box-shadow: 0 4px 20px #0002; padding: 32px 24px; }
+    h1 { color: #1976d2; text-align: center; font-size: 2.7rem; margin-bottom: 16px; text-shadow: 1px 2px #bbdefb; }
+    h2, h3 { color: #1976d2; margin-bottom: 8px; }
+    h4 { color: #1565c0; margin: 15px 0 8px 0; }
+    button { background: #1976d2; color: #fff; border: none; border-radius: 8px; font-weight: 700; font-size: 16px; padding: 10px 26px; margin: 10px 8px 10px 0; cursor: pointer; transition: background 0.2s; }
+    button:hover { background: #1565c0; }
+    input, textarea { border-radius: 7px; border: 1px solid #90caf9; padding: 9px; margin: 6px 0; font-size: 16px; width: 100%; box-sizing: border-box; }
+    label { font-weight: 600; display: block; margin-top: 10px; }
+    .courses-bar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 15px; }
+    .level-tabs { display: flex; gap: 5px; margin-bottom: 15px; }
+    .level-tab { background: #e8f5e8; color: #2e7d32; border: 1px solid #4caf50; padding: 8px 16px; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 14px; }
+    .level-tab.active { background: #4caf50; color: white; }
+    .btn-outlined { background: #e3f2fd; color: #1976d2; font-weight: 600; border: 1.5px solid #bbdefb; }
+    .btn-orange { background: #fb8c00; color: #fff !important; }
+    .sample-btn { background: #e3f2fd; color: #333; border-radius:8px; font-size: 14px; border:none; font-weight:600; padding:6px 16px; cursor: pointer; margin: 4px; }
+    .sample-btn:hover { background: #bbdefb; }
+    .sample-btn.beginner { border-left: 4px solid #4caf50; }
+    .sample-btn.intermediate { border-left: 4px solid #ff9800; }
+    .active-sample { background: #1976d2 !important; color: #fff !important; }
+    textarea { height: 140px; font-family: "Fira Mono", "Consolas", monospace; background: #f0f8ff; resize: vertical; }
+    .console { background: #263238; color: #fff; border-radius: 7px; padding: 10px; margin-top: 7px; min-height: 40px; font-family: "Fira Mono", "Consolas", monospace; white-space: pre-wrap; max-height: 200px; overflow-y: auto; }
+    .footer { text-align: center; margin-top: 48px; color: #1976d2; font-weight: 600; }
+    .welcome { background: #e3f2fd; border-radius: 8px; padding: 13px 18px; margin-bottom: 22px;}
+    .note { color: #fb8c00; font-size:0.96em; margin-top:6px;}
+    .code-section { margin-top: 20px; }
+    .run-section { margin-top: 15px; }
+    .samples-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin: 15px 0; }
+    .difficulty-badge { font-size: 11px; padding: 2px 6px; border-radius: 10px; margin-left: 5px; }
+    .difficulty-beginner { background: #e8f5e8; color: #2e7d32; }
+    .difficulty-intermediate { background: #fff3e0; color: #f57c00; }
+    @media (max-width:700px){
+      .card{max-width:98vw;padding:20px 5vw;} h1{font-size:2rem;} .samples-grid{grid-template-columns: 1fr;}
+    }
+  </style>
+</head>
+<body>
+  <div class="card" id="mainCard">
+    <h1>Learn With Varma</h1>
+    <div id="loginSection">
+      <h2>Sign Up To Explore</h2>
+      <label>Name <input type="text" id="nameInput" required></label>
+      <label>Phone Number <input type="tel" id="phoneInput" required></label>
+      <button onclick="sendOtp()" id="sendOtpBtn">Send OTP</button>
+      <div id="otpSection" style="display:none;">
+        <label>OTP <input type="text" id="otpInput" maxlength="6"></label>
+        <button onclick="verifyOtp()">Verify OTP</button>
+      </div>
+      <div id="loginMsg" style="color:#d32f2f; font-weight:600; margin-top:6px;"></div>
+    </div>
+    <div id="coursesSection" style="display:none;">
+      <div class="welcome">
+        <h3>Welcome, <span id="userName"></span>!</h3>
+        <div>Master programming from basics to advanced concepts with interactive code examples.</div>
+      </div>
+      <h2>Programming Languages</h2>
+      <div class="courses-bar" id="coursesBar"></div>
+      <div class="level-tabs" id="levelTabs"></div>
+      <div id="courseContent"></div>
+    </div>
+  </div>
+  <div class="footer">© Learn With Varma 2025</div>
+
+  <script>
+    // courses: structured with beginner & intermediate samples per language
+    const courses = [
+      { 
+        name: "JavaScript", 
+        beginner: [
+          { title: "Hello World", code: `// Your first JavaScript program\nconsole.log("Hello, World!");\nconsole.log("Welcome to JavaScript!");` },
+          { title: "Variables & Data Types", code: `let name = "Varma";\nlet age = 25;\nlet isStudent = true;\nconsole.log(name, age, isStudent);` },
+        ],
+        intermediate: [
+          { title: "Functions & Parameters", code: `function greet(name){ return "Hello " + name + "!"; }\nconsole.log(greet("Varma"));\nconst square = x => x*x;\nconsole.log(square(7));` },
+          { title: "Array Methods", code: `const numbers = [1,2,3,4,5];\nconsole.log(numbers.filter(n=>n%2==0));\nconsole.log(numbers.map(n=>n*n));` },
+        ]
+      },
+      { 
+        name: "Python", 
+        beginner: [
+          { title: "Hello World", code: `print("Hello, World!")\nprint("Welcome to Python programming!")` },
+          { title: "Variables & Data Types", code: `name = "Varma"\nage = 25\nis_student = True\nprint(name, age, is_student)` },
+        ],
+        intermediate: [
+          { title: "Functions", code: `def greet(name):\n    return f"Hello {name}!"\nprint(greet("Varma"))` },
+          { title: "List Comprehensions", code: `numbers = [1,2,3,4,5]\neven = [n for n in numbers if n%2==0]\nprint(even)` },
+        ]
+      },
+      { 
+        name: "C++", 
+        beginner: [
+          { title: "Hello World", code: `#include <iostream>\nusing namespace std;\nint main(){\n  cout<<"Hello, World!"<<endl;\n  return 0;\n}` },
+          { title: "Variables & Data Types", code: `int age = 25;\nbool isStudent = true;\nprintf("%d %d", age, isStudent);` },
+        ],
+        intermediate: [
+          { title: "Functions", code: `int square(int x){return x*x;}\\nprintf("%d", square(5));` },
+          { title: "Vectors", code: `vector<int> numbers = {1,2,3};\nfor(int n:numbers)cout<<n<<endl;` },
+        ]
+      }
+    ];
+
+    let state = {
+      otpSent: false,
+      verified: false,
+      otp: "",
+      user: { name: "", phone: "" },
+      courseIdx: 0,
+      level: 'beginner',
+      sampleIdx: 0,
+      jsOutput: ""
+    };
+
+    function sendOtp(){
+      const name = document.getElementById('nameInput').value.trim();
+      const phone = document.getElementById('phoneInput').value.trim();
+      if(!name || !phone){
+        document.getElementById('loginMsg').innerText = "Please fill in Name and Phone!";
+        return;
+      }
+      state.user.name = name;
+      state.user.phone = phone;
+      state.otp = "123456"; // demo OTP
+      document.getElementById('loginMsg').innerText = "";
+      document.getElementById('sendOtpBtn').style.display = "none";
+      document.getElementById('otpSection').style.display = "";
+      alert("Demo: OTP sent to " + phone + " is 123456");
+      state.otpSent = true;
+    }
+
+    function verifyOtp(){
+      const otpInput = document.getElementById('otpInput').value.trim();
+      if(otpInput === state.otp){
+        state.verified = true;
+        document.getElementById('loginSection').style.display = "none";
+        document.getElementById('coursesSection').style.display = "";
+        document.getElementById('userName').innerText = state.user.name;
+        renderCourses();
+        renderLevels();
+        renderSamples();
+      }else{
+        document.getElementById('loginMsg').innerText = "Incorrect OTP. Please check and try again.";
+      }
+    }
+
+    function renderCourses(){
+      const bar = document.getElementById('coursesBar');
+      bar.innerHTML = "";
+      courses.forEach((c,i)=>{
+        const btn = document.createElement('button');
+        btn.textContent = c.name;
+        btn.className = "btn-outlined"+(state.courseIdx===i ? " active":"");
+        btn.onclick = ()=>{
+          state.courseIdx = i;
+          state.sampleIdx = 0;
+          state.level = 'beginner';
+          renderCourses();
+          renderLevels();
+          renderSamples();
+        }
+        bar.appendChild(btn);
+      });
+    }
+
+    function renderLevels(){
+      const levels = ["beginner", "intermediate"];
+      const tabs = document.getElementById('levelTabs');
+      tabs.innerHTML = '';
+      levels.forEach(level=>{
+        const tab = document.createElement('div');
+        tab.className = 'level-tab' + (state.level===level?' active':'');
+        tab.innerText = level.charAt(0).toUpperCase() + level.slice(1);
+        tab.onclick = ()=>{
+          state.level = level;
+          state.sampleIdx = 0;
+          renderLevels();
+          renderSamples();
+        };
+        tabs.appendChild(tab);
+      });
+    }
+
+    function renderSamples(){
+      const course = courses[state.courseIdx];
+      const samples = course[state.level];
+
+      let html = `<div class="samples-grid">`;
+      samples.forEach((s,idx)=>{
+        html += `<button class="sample-btn ${state.level} ${(state.sampleIdx===idx)?'active-sample':''}" onclick="selectSample(${idx})">${s.title}
+          <span class="difficulty-badge difficulty-${state.level}">${state.level.charAt(0).toUpperCase()+state.level.slice(1)}</span></button>`;
+      });
+      html += `</div>`;
+
+      // Code and console
+      html += `<div class='code-section'><label>Sample Code:<br>
+        <textarea id="codeArea" oninput="clearOutput()">${samples[state.sampleIdx].code}</textarea></label>
+        <div class="run-section">`;
+
+      if(course.name==="JavaScript"){
+        html += `<button onclick="runJS()">Run JS Code</button>`;
+      }
+      html += `<div class="console" id="outputConsole">${state.jsOutput||""}</div>`;
+      if(course.name!=="JavaScript"){
+        html += `<div class="note">Code execution for ${course.name} requires online backend. Example output not shown.</div>`;
+      }
+      html += `</div></div>`;
+      document.getElementById('courseContent').innerHTML = html;
+    }
+
+    function selectSample(idx){
+      state.sampleIdx = idx;
+      state.jsOutput = "";
+      renderSamples();
+    }
+    function clearOutput(){
+      state.jsOutput = "";
+      document.getElementById("outputConsole").innerText = "";
+    }
+    function runJS(){
+      const code = document.getElementById("codeArea").value;
+      try {
+        let log = "";
+        const origConsole = window.console.log;
+        window.console.log = function(...args){
+          log += args.map(x=>typeof x=="object"?JSON.stringify(x):x).join(" ") + "\n";
+        };
+        let res = eval(code);
+        window.console.log = origConsole;
+        document.getElementById("outputConsole").innerText = log.trim() || (res===undefined?"":res);
+        state.jsOutput = log.trim() || (res===undefined?"":res);
+      } catch(e){
+        document.getElementById("outputConsole").innerText = "Error: " + e.message;
+        state.jsOutput = "Error: " + e.message;
+      }
+    }
+
+    // Initial render for course site after login
+    window.selectSample = selectSample;
+    window.clearOutput = clearOutput;
+    window.runJS = runJS;
+  </script>
+</body>
+</html>
